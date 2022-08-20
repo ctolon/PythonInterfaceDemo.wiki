@@ -1,5 +1,5 @@
 # Interfaced O2/DQ Workflows
-Python Automated CLI and Task Manager Development and implematation Repository for Contains O2/DQ workflow json configuration files and python scripts to run them (TableMaker, TableReader, DQEfficiency, FilterPP)
+Python Automated CLI and Task Manager Development and implematation Repository for Contains O2/DQ workflow json configuration files and python scripts to run them (TableMaker, TableReader, DQEfficiency, FilterPP, dqFlow)
 
 ## Contact
 Ionut Cristian Arsene (Owner of [`O2DQWorkflows`](https://github.com/iarsene/O2DQworkflows))
@@ -17,6 +17,10 @@ Cevat Batuhan Tolon
 [`IRunDQEfficiency.py`](https://github.com/ctolon/PythonInterfaceDemo/blob/main/AllWorkFlows/IRunDQEfficiency..py).
 * Produces a decision table for pp collisions. The decisions require that at least a selected pair (or just two tracks) exists for a given event. Currently up to 64 simultaneous decisions can be made, to facilitate studies for optimizing cuts. 
 [`IRunFilterPP.py`](https://github.com/ctolon/PythonInterfaceDemo/blob/main/AllWorkFlows/IRunFilterPP.py).
+* Task to compute Q vectors and other quanitites related from the generic framework. Generic framework O2 version is a port of the AliPhysics version. To be used in the DQ analyses aiming for flow measurements 
+[`IRunDQFlow.py`](https://github.com/ctolon/PythonInterfaceDemo/blob/main/AllWorkFlows/IRunDQFlow.py).
+* It provides Download needed O2-DQ Libraries (CutsLibrary, MCSignalLibrary, MixingLibrary from O2Physics) for validation and autocompletion in Manual way. You can download libs with version as nightly
+[`DownloadLibs.py`](https://github.com/ctolon/PythonInterfaceDemo/blob/main/AllWorkFlows/DownloadLibs.py).
 
 ## Config Files
 
@@ -36,6 +40,9 @@ Main File | Related Task on O2Physics | Description
 [`configAnalysisMC.json`](https://github.com/ctolon/PythonInterfaceDemo/blob/main/AllWorkFlows/Configs/configAnalysisMC.json) | [`dqEfficiency.cxx`](https://github.com/AliceO2Group/O2Physics/blob/master/PWGDQ/Tasks/dqEfficiency.cxx) | run with dqEfficiency.cxx
 [`configFilterPPRun3.json`](https://github.com/ctolon/PythonInterfaceDemo/blob/main/AllWorkFlows/Configs/configFilterPPRun3.json) | [`filterPP.cxx`](https://github.com/AliceO2Group/O2Physics/blob/master/PWGDQ/Tasks/filterPP.cxx) | run with filterPP.cxx
 [`configFilterPPDataRun2.json`](https://github.com/ctolon/PythonInterfaceDemo/blob/main/AllWorkFlows/Configs/configFilterPPDataRun2.json) | [`filterPP.cxx`](https://github.com/AliceO2Group/O2Physics/blob/master/PWGDQ/Tasks/filterPP.cxx) | run with filterPP.cxx
+[`configFlowDataRun2.json`](https://github.com/ctolon/PythonInterfaceDemo/blob/main/AllWorkFlows/Configs/configFlowDataRun2.json) | [`dqFlow.cxx`](https://github.com/AliceO2Group/O2Physics/blob/master/PWGDQ/Tasks/dqFlow.cxx) | run with dqFlow.cxx
+[`configFlowDataRun3.json`](https://github.com/ctolon/PythonInterfaceDemo/blob/main/AllWorkFlows/Configs/configFlowDataRun3.json) | [`dqFlow.cxx`](https://github.com/AliceO2Group/O2Physics/blob/master/PWGDQ/Tasks/dqFlow.cxx) | run with dqFlow.cxx
+
 
 * JSON Reader Configuations for the DQ skimmed tables
 
@@ -58,15 +65,32 @@ While developing, python CLIs are prepared by creating python scripts with enoug
 TODO: Add schema
 
 * For O2DQWorkflow, a folder has been created for the 2nd stage tests containing python scripts to run inside O2 for each task. If the tests in the TestInteface folder pass, new developments are transferred here, where analysis tests are performed in O2.
-[`TableMaker`](https://github.com/ctolon/PythonInterfaceDemo/tree/main/TableMaker)
-[`TableReader`](https://github.com/ctolon/PythonInterfaceDemo/tree/main/TableReader)
-[`DQEfficiency`](https://github.com/ctolon/PythonInterfaceDemo/tree/main/DQEfficiency)
-[`FilterPP`](https://github.com/ctolon/PythonInterfaceDemo/tree/main/FilterPP)
+  * [`TableMaker`](https://github.com/ctolon/PythonInterfaceDemo/tree/main/TableMaker)
+  * [`TableReader`](https://github.com/ctolon/PythonInterfaceDemo/tree/main/TableReader)
+  * [`DQEfficiency`](https://github.com/ctolon/PythonInterfaceDemo/tree/main/DQEfficiency)
+  * [`FilterPP`](https://github.com/ctolon/PythonInterfaceDemo/tree/main/FilterPP)
+  * [`dqFlow`](https://github.com/ctolon/PythonInterfaceDemo/tree/main/dqFlow)
 
 * AllWorkFlows folder contains stable python workflow scripts with integrated Python CLI, their workflow configuration files and database files. Improvements should be moved here after done tests. 
 [`AllWorkFlows`](https://github.com/ctolon/PythonInterfaceDemo/tree/main/AllWorkFlows)
 
+# Prerequisites!!!
+
+## Cloning repository
+
+Clone Repository in your workspace:
+
+git clone `https://github.com/ctolon/PythonInterfaceDemo.git`
+
+Then go AllWorkFlows folder with `cd` commands
+
+Since the scripts are still in development, it is recommended to update daily regularly with the following command:
+
+`git pull --rebase`
+
 ## argcomplete - Bash tab completion for argparse
+
+If you are using a linux based system or working on LXPLUS (like Ubuntu, Fedora CentOS), follow the instructions for Linux. If you are using a MacOS-based system, follow the instructions for MacOS.
 
 Argcomplete provides easy, extensible command line tab completion of arguments for your Python script.
 
@@ -85,7 +109,32 @@ Orginal Documentation:
 
 https://kislyuk.github.io/argcomplete/index.html#
 
-## Instalation Guide for argcomplete
+## Instalation Guide For argcomplete
+
+### Prerequisites Before Installation argcomplete Package For Linux Based Systems and LXPLUS
+
+Global completion requires bash support for complete -D, which was introduced in bash 4.2. Older Linux systems, you will need to update bash to use this feature. Check the shell type with `echo $SHEL`. If it's bash, Check the version of the running copy of bash with `echo $BASH_VERSION`. If your bash version older than 4.2 you need the update your bash:
+
+Update Bash on CentOS/Redhat/Fedora Linux:
+
+`yum update bash`
+
+Update Bash in Ubuntu / Debian / Linux Mint:
+
+`apt-get install --only-upgrade bash`
+
+Also you need check your shell type with `echo $SHEL`. if your shell isn't bash you need change your shell with (if your shell type is bash you don't need to use these commands):
+
+`exec bash` (It just changes the type of terminal you are working in, the system's main shell settings are preserved)
+
+or
+
+`sudo chsh -s /bin/bash <username>` or  `sudo chsh -s /bin/bash` (Converts all system shell settings to bash)
+
+IMPORTANT P.S 1 : If you use the `exec` bash command you will need to use this command every time when you open a new terminal to for source the argcomplete.sh script.
+
+IMPORTANT P.S 2 : If you cannot source the `argcomplete.sh` script even though you are using the `exec bash` command, use the `sudo chsh -s /bin/bash` command. This command will change the shell settings of the entire system. When you're done with O2-DQ Scripts, you can similarly use `sudo chsh -s /bin/<shelltype>` to return to your old shell system. For example, if your host's default shell configuration is `zsh`, you can restore the system with `sudo chsh -s /bin/zsh`
+
 
 ### Local Instalation (Not Need For O2)
 
@@ -114,9 +163,204 @@ And then, source your argcomplete script for autocomplete:
 
 `source argcomplete.sh`
 
-IMPORTANT P.S This script must be re-sourced every time you re-enter the O2 environment!!!
+VERY IMPORTANT P.S This script must be re-sourced every time you re-enter the O2 environment!!! (For autocompletion with TAB key)
+
+### Prerequisites Before Installation argcomplete Package For MacOS Based Systems
+
+Global completion requires bash support for complete -D, which was introduced in bash 4.2. On OS X, you will need to install and update bash to use this feature. On OS X, install bash via Homebrew `brew install bash`, add /usr/local/bin/bash to /etc/shells, then run `exec bash` to switch bash shell temporary (temporarily applies to the terminal you are working in, does not change your shell system settings). if you still have problems with sourcing the argcomplete.sh script, use this command instead `sudo chsh -s /bin/bash` or `sudo chsh -s /bin/bash <username>`. This will change the shell settings of the whole system and for example if your system used zsh based shell before to go back, you can use the command `sudo chsh -s /bin/zsh <username>` or `sudo chsh -s /bin/zsh`.
+
+### Local Instalation (Not Need For O2)
+
+`brew install bash`
+
+For Local İnstallation (If you have virtual env, disable it first)
+
+`pip install argcomplete` or `pip3 install argcomplete` (depends on symbolic link of python. It is recommended to install with both options)
+`activate-global-python-argcomplete`
+
+### O2 Installation
+
+Install and update your bash shell with this command:
+
+`brew install bash`
+
+Then check your shell with this command:
+
+`echo $SHEL`
+
+If your shell isn't bash (The default shell for macOS is zsh, not bash. Most likely your shell type is zsh), you need change your bash with this commands:
+
+`exec bash` (It just changes the type of terminal you are working in, the system's main shell settings are preserved)
+
+or
+
+`sudo chsh -s /bin/bash <username>` or  `sudo chsh -s /bin/bash` (Converts all system shell settings to bash)
+
+After then, Check the version of the running copy of bash with `echo $BASH_VERSION`. It must be greater than 4.2.
+
+IMPORTANT P.S 1 : If you use the `exec` bash command you will need to use this command every time when you open a new terminal to for source the argcomplete.sh script.
+
+IMPORTANT P.S 2 : If you cannot source the `argcomplete.sh` script even though you are using the `exec bash` command, use the `sudo chsh -s /bin/bash` command. This command will change the shell settings of the entire system. When you're done with O2-DQ Scripts, you can similarly use `sudo chsh -s /bin/<shelltype>` to return to your old shell system. For example, if your host's default shell configuration is `zsh`, you can restore the system with `sudo chsh -s /bin/zsh`
+
+For in O2
+
+Firstly, activate your Alienv e.g.
+
+`alienv enter O2Physics/latest-master-o2`
+
+Then install the package:
+
+`pip install argcomplete` or `pip3 install argcomplete` (depends on symbolic link of python. It is recommended to install with both options)
+
+And go your Folder which includes your run scripts with cd commands (e.g.):
+
+`cd ~/allWorkFlows`
+
+And then, source your argcomplete script for autocomplete:
+
+`source argcomplete.sh`
+
+VERY IMPORTANT P.S This script must be re-sourced every time you re-enter the O2 environment!!! (For autocompletion with TAB key)
 
 
+# Instructions for DownloadLibs.py
+
+## Download CutsLibrary, MCSignalLibrary, MixingLibrary From Github
+
+VERY IMPORTANT P.S: Downloading DQ libraries from Github is unstable and has a lot of issues. So use `DownloadLibs.py` script locally if you are working at local machine. It is highly recommended to skip this part directly and go to `Get CutsLibrary, MCSignalLibrary, MixingLibrary From Local Machine` (You cannot use the Local option for LXPLUS, use this part if you are working in LXPLUS).
+
+These libraries must be downloaded for validation and autocomplete. After the argscomplete package is installed and sourced, they will be downloaded automatically if you do an one time autocomplete operation with the TAB key and the name of the script in the terminal. If you cannot provide this, the `DownloadLibs.py` script in the AllWorkFlows folder can do it manually. To run this script, simply type the following on the command line.
+
+P.S. Don't forget source your argcomplete Before the using this script. --> `source argcomplete.sh`
+
+`python3 DownloadLibs.py`
+
+For tag version based download (depends your production) e.g for nightly-20220619, just enter as 20220619:
+
+`python3 DownloadLibs.py --version 20220619`
+
+If the libraries are downloaded successfully you will get this message:
+
+`[INFO] Libraries downloaded successfully!`
+
+## Get CutsLibrary, MCSignalLibrary, MixingLibrary From Local Machine
+
+These libraries must be downloaded for validation and autocomplete. Instead of downloading libraries from github, you can configure the DownloadLibs.py script to pull the DQ libraries locally from the alice software on the existing computer. This option will not work on LXPLUS. if you are working on a local machine always use this option.
+
+P.S. Don't forget source your argcomplete Before the using this script. --> `source argcomplete.sh`
+
+Ex. Usage for Working Locally:
+
+`python3 DownloadLibs.py --local`
+
+In this configuration, the location of alice software is defaulted to `/home/<user>/alice`. If your alice software folder has a different name or is in a different location, you can configure it with the --localPath parameter. Ex. Usage for different path
+
+`python3 DownloadLibs.py --local --localPath alice-software`
+
+So with this configuration, your alice software path is changed to `/home/<user>/alice-software`. Another ex.
+
+`python3 DownloadLibs.py --version 20220619 --local --localPath Software/alice`
+
+So with this configuration, your alice software path is changed to `/home/<user>/Sofware/alice`
+
+If the DQ libraries are pulled from local alice software successfully you will get this message:
+
+`[INFO] DQ Libraries pulled from local alice software successfully!`
+
+We have many logger message for this interface. If you have a problem with configuration, you can find the solution very easily by following the logger messages here. This solution is completely stable
+
+# Available configs in DownloadLibs.py Interface
+
+Arg | Opt | Local/Online | nargs | ex. usage
+--- | --- | --- | --- | --- |
+`--version` | all | `Online` | 1 |  `python3 DownloadLibs.py --version  20220619`
+`--debug` | `NOTSET`</br> `DEBUG`</br>`INFO`</br>`WARNING` </br> `ERROR` </br>`CRITICAL` </br>  |  `Online and Local` | 1 |  `python3 DownloadLibs.py --debug INFO`
+`--local` | No Param |  `Local` | 1 |  `python3 DownloadLibs.py --local`
+`--localPath` | all |  `Local` | 1 |  `python3 DownloadLibs.py --local --localPath alice-software`
+
+* More Details for `DownloadLibs.py` interface parameters
+
+Arg | Ref Type| Desc | Default | Real Type
+--- | --- | --- | --- | --- |
+`--version` | Integer | Online: Your Production tag for O2Physics example: for nightly-20220619, just enter as 20220619 | master | str |
+`--debug` | string | Online and Local: execute with debug options" | `INFO` | str.upper
+`--local` | No Param |Local: Use Local Paths for getting DQ Libraries instead of online github download. If you are working LXPLUS, It will not working so don't configure with option | - | *
+`--localPath` | String | Local: Configure your alice software folder name in your local home path. Default is alice. Example different configuration is --localpath alice-software --local --> home/<user>/alice-software | `alice` | str
+
+
+## Debug and Logging Options for O2DQWorkflows and DownloadLibs.py
+
+We have Debug options if you want to follow the flow in the Interface. For this, you can configure your script as `--debug` `<Level>` in the terminal. You can check which levels are valid and at which level to debug from the table. Also if you want to keep your LOG log in a file then the `--logFile` parameter should be added to the workflow.
+
+The LOG file will be created the same as the workflow name. For example, the file that will be created for tableMaker will be `tableMaker.log`. In addition, if you work with the debug option, the old LOG file will be automatically deleted first, so that there is no confusion in the log files and it does not override. Then a new LOG file will be created.
+
+* You can See Debug Levels in the table:
+  
+Level | Numeric Value |
+| --- | --- |
+`NOTSET` | 0 |
+`DEBUG` | 10 |
+`INFO` | 20 |
+`WARNING` | 30 |
+`ERROR` | 40 |
+`CRITICAL` | 50 |
+
+You can see the debug messages of the numeric value you selected and the level above. If you want debug with `--debug` parameter, you must select the Level you want to debug.
+
+Example usage Logging for Both File and terminal:
+
+```ruby 
+  python3 IRunTableMaker.py Configs/configTableMakerMCRun3.json -runMC --run 3  --debug DEBUG --logFile --process MuonOnlyWithCov OnlyBCs --cfgMCsignals muFromJpsi Jpsi muFromPsi2S Psi2S --aod Datas/AO2D.root --cfgMuonCuts muonQualityCuts muonTightQualityCutsForTests --syst pp --add_track_prop
+```
+
+Example usage for only logging to terminal:
+
+```ruby 
+  python3 IRunTableMaker.py Configs/configTableMakerMCRun3.json -runMC --run 3 --debug DEBUG --process MuonOnlyWithCov OnlyBCs --cfgMCsignals muFromJpsi Jpsi muFromPsi2S Psi2S --aod Datas/AO2D.root --cfgMuonCuts muonQualityCuts muonTightQualityCutsForTests --syst pp --add_track_prop
+```
+
+For example, when the file is logged, you should see a result like this when you open the relevant file.
+
+```ruby 
+  2022-08-17 17:15:06,628 - [DEBUG]  - [internal-dpl-aod-reader] aod-file : reducedAod.root
+  2022-08-17 17:15:06,628 - [DEBUG]  - [internal-dpl-aod-reader] aod-reader-json : Configs/readerConfiguration_reducedEventMC.json
+  2022-08-17 17:15:06,628 - [DEBUG]  - [analysis-event-selection] processSkimmed : true
+  2022-08-17 17:15:06,628 - [DEBUG]  - [analysis-track-selection] processSkimmed : false
+  2022-08-17 17:15:06,628 - [DEBUG]  - [analysis-muon-selection] cfgMuonCuts : muonQualityCuts,muonTightQualityCutsForTests
+  2022-08-17 17:15:06,629 - [DEBUG]  - [analysis-muon-selection] cfgMuonMCSignals : muFromJpsi,muFromPsi2S
+  2022-08-17 17:15:06,629 - [DEBUG]  - [analysis-muon-selection] processSkimmed : true
+  2022-08-17 17:15:06,629 - [DEBUG]  - [analysis-same-event-pairing] cfgMuonCuts : muonQualityCuts,muonTightQualityCutsForTests
+  2022-08-17 17:15:06,629 - [DEBUG]  - [analysis-same-event-pairing] cfgBarrelMCRecSignals : mumuFromJpsi,mumuFromPsi2S,dimuon
+  2022-08-17 17:15:06,629 - [DEBUG]  - [analysis-same-event-pairing] cfgBarrelMCGenSignals : Jpsi,Psi2S
+  2022-08-17 17:15:06,629 - [DEBUG]  - [analysis-same-event-pairing] processJpsiToEESkimmed : false
+  2022-08-17 17:15:06,629 - [DEBUG]  - [analysis-same-event-pairing] processJpsiToMuMuSkimmed : true
+  2022-08-17 17:15:06,630 - [DEBUG]  - [analysis-same-event-pairing] processJpsiToMuMuVertexingSkimmed : false
+  2022-08-17 17:15:06,630 - [DEBUG]  - [analysis-dilepton-track] processDimuonMuonSkimmed : false
+  2022-08-17 17:15:06,630 - [INFO] Command to run:
+  2022-08-17 17:15:06,630 - [INFO] o2-analysis-dq-efficiency --configuration json://tempConfigDQEfficiency.json -b --aod-writer-json Configs/writerConfiguration_dileptonMC.json
+  2022-08-17 17:15:06,630 - [INFO] Args provided configurations List
+  2022-08-17 17:15:06,631 - [INFO] --cfgFileName : Configs/configAnalysisMC.json 
+  2022-08-17 17:15:06,631 - [INFO] --add_mc_conv : False 
+  2022-08-17 17:15:06,631 - [INFO] --add_fdd_conv : False 
+  2022-08-17 17:15:06,631 - [INFO] --add_track_prop : False 
+  2022-08-17 17:15:06,631 - [INFO] --logFile : True 
+  2022-08-17 17:15:06,631 - [INFO] --aod : reducedAod.root 
+  2022-08-17 17:15:06,631 - [INFO] --reader : Configs/readerConfiguration_reducedEventMC.json 
+  2022-08-17 17:15:06,632 - [INFO] --writer : Configs/writerConfiguration_dileptonMC.json 
+  2022-08-17 17:15:06,632 - [INFO] --analysis : ['muonSelection', 'eventSelection', 'sameEventPairing'] 
+  2022-08-17 17:15:06,632 - [INFO] --process : ['JpsiToMuMu'] 
+  2022-08-17 17:15:06,632 - [INFO] --autoDummy : true 
+  2022-08-17 17:15:06,632 - [INFO] --cfgMuonCuts : muonQualityCuts,muonTightQualityCutsForTests 
+  2022-08-17 17:15:06,632 - [INFO] --cfgMuonMCSignals : muFromJpsi,muFromPsi2S 
+  2022-08-17 17:15:06,633 - [INFO] --cfgBarrelMCRecSignals : mumuFromJpsi,mumuFromPsi2S,dimuon 
+  2022-08-17 17:15:06,633 - [INFO] --cfgBarrelMCGenSignals : Jpsi,Psi2S 
+  2022-08-17 17:15:06,633 - [INFO] --cutLister : False 
+  2022-08-17 17:15:06,633 - [INFO] --MCSignalsLister : False 
+  2022-08-17 17:15:06,633 - [INFO] --debug : DEBUG 
+```
+
+
+## Technical Informations
 ## Features for IRunTableMaker
 
 ### Automated Things In IRunTableMaker
@@ -157,87 +401,85 @@ IMPORTANT P.S This script must be re-sourced every time you re-enter the O2 envi
     * ```python 
         # Parameter Checking 
         if key in V0Parameters and extrargs.runMC:
-            print("[WARNING]","--"+key+" Not Valid Parameter. V0 Selector parameters only valid for Data, not MC. It will fixed by CLI")
+            logging.warning("--%s Not Valid Parameter. V0 Selector parameters only valid for Data, not MC. It will fixed by CLI", key)
         if key == 'cfgWithQA' and (extrargs.runMC or extrargs.run == '2'):
-            print("[WARNING]","--"+key+" Not Valid Parameter. This parameter only valid for Data Run 3, not MC and Run 2. It will fixed by CLI")
+            logging.warning("--%s Not Valid Parameter. This parameter only valid for Data Run 3, not MC and Run 2. It will fixed by CLI", key)
         if key == 'est' and extrargs.runMC:
-            print("[WARNING]","--"+key+" Not Valid Parameter. Centrality Table parameters only valid for Data, not MC. It will fixed by CLI")
+            logging.warning("--%s Not Valid Parameter. Centrality Table parameters only valid for Data, not MC. It will fixed by CLI", key)
         if key =='isFilterPPTiny' and (extrargs.runMC or extrargs.run == '2'):
-            print("[WARNING]","--"+key+" Not Valid Parameter. Filter PP Tiny parameter only valid for Data Run3, not MC and Run2. It will fixed by CLI")
+            logging.warning("--%s Not Valid Parameter. Filter PP Tiny parameter only valid for Data Run3, not MC and Run2. It will fixed by CLI", key)
         if key == 'cfgMuonSels' and (extrargs.runMC or extrargs.run == '2'):
-            print("[WARNING]","--"+key+" Not Valid Parameter. This parameter only valid for Data Run3, not MC and Run2. It will fixed by CLI")
+            logging.warning("--%s Not Valid Parameter. This parameter only valid for Data Run3, not MC and Run2. It will fixed by CLI", key)
         if key == 'cfgBarrelSels' and (extrargs.runMC or extrargs.run == '2'):
-            print("[WARNING]","--"+key+" Not Valid Parameter. This parameter only valid for Data Run3, not MC and Run2. It will fixed by CLI")
+            logging.warning("--%s Not Valid Parameter. This parameter only valid for Data Run3, not MC and Run2. It will fixed by CLI", key)
         if key == 'cfgPairCuts' and (extrargs.runMC or extrargs.run == '3'):
-            print("[WARNING]","--"+key+" Not Valid Parameter. This parameter only valid for Data Run2, not MC and Run3. It will fixed by CLI")
-        if key == 'isBarrelSelectionTiny' and (extrargs.runMC or extrargs.run == '2'):
-            print("[WARNING]","--"+key+" Not Valid Parameter. This parameter only valid for Data Run3, not MC and Run2. It will fixed by CLI")
+            logging.warning("--%s Not Valid Parameter. This parameter only valid for Data Run2, not MC and Run3. It will fixed by CLI", key)
+        #if key == 'isBarrelSelectionTiny' and (extrargs.runMC or extrargs.run == '2') and extrargs.isBarrelSelectionTiny: TODO: fix logging bug
+            #print("[WARNING]","--"+key+" Not Valid Parameter. This parameter only valid for Data Run3, not MC and Run2. It will fixed by CLI")
         if key == 'processDummy' and (extrargs.runMC or extrargs.run == '2'):
-            print("[WARNING]","--"+key+" Not Valid Parameter. This parameter only valid for Data Run3, not MC and Run2. It will fixed by CLI")
+            logging.warning("--%s Not Valid Parameter. This parameter only valid for Data Run3, not MC and Run2. It will fixed by CLI", key)
         if key == 'cfgMCsignals' and extrargs.runData:
-            print("[WARNING]","--"+key+" Not Valid Parameter. This parameter only valid for MC, not Data. It will fixed by CLI")
+            logging.warning("--%s Not Valid Parameter. This parameter only valid for MC, not Data. It will fixed by CLI", key)
         if key == 'isProcessEvTime' and (extrargs.run == '2' or extrargs.runMC):
-            print("[WARNING]","--"+key+" Not Valid Parameter. This parameter only valid for Data Run3, not MC and Run2. It will fixed by CLI") 
+            logging.warning("--%s Not Valid Parameter. This parameter only valid for Data Run3, not MC and Run2. It will fixed by CLI", key)
 
         # TableMaker/TableMakerMC Task Checking
         if extrargs.runMC:
-          try:
-        if config["table-maker-m-c"]:
-            pass
-        except:
-        print("[ERROR] JSON config does not include table-maker-m-c, It's for Data. Misconfiguration JSON File!!!")
-        sys.exit()
+            try:
+                if config["table-maker-m-c"]:
+                    logging.info("tablemaker-m-c is in your JSON Config File")
+            except:
+                logging.error("JSON config does not include table-maker-m-c, It's for Data. Misconfiguration JSON File!!!")
+                sys.exit()
         if extrargs.runData:
-        try:
-          if config["table-maker"]:
-            pass
-        except:
-          print("[ERROR] JSON config does not include table-maker, It's for MC. Misconfiguration JSON File!!!")
-          sys.exit()
+            try:
+                if config["table-maker"]:
+                    logging.info("tablemaker is in your JSON Config File")
+            except:
+                logging.error("JSON config does not include table-maker, It's for MC. Misconfiguration JSON File!!!")
+                sys.exit()
         
         # AOD File Path Checking
         if extrargs.aod != None:
-          if os.path.isfile(extrargs.aod) == False:
-          print("[ERROR]",extrargs.aod,"File not found in path!!!")
-          sys.exit()
+            if os.path.isfile(extrargs.aod) == False:
+                logging.error("%s File not found in path!!!",extrargs.aod)
+                sys.exit()
         elif os.path.isfile((config["internal-dpl-aod-reader"]["aod-file"])) == False:
-          print("[ERROR]",config["internal-dpl-aod-reader"]["aod-file"],"File not found in path!!!")
-          sys.exit()
+                print("[ERROR]",config["internal-dpl-aod-reader"]["aod-file"],"File not found in path!!!")
+                sys.exit()
         ```
   * For Centrality Table task
     * Centrality task only available for PbPb system selection so if we select pp over PbPb, It will give LOG messages for this issue. Message : ```Collision System pp can't be include related task about Centrality. They Will be removed in automation. Check your JSON configuration file for Tablemaker process function!!!```
       * ```python 
-          if extrargs.syst == 'pp' or  config["event-selection-task"]["syst"] == "pp":
-          # delete centrality-table configurations for data. If it's MC don't delete from JSON
-          # Firstly try for Data then if not data it gives warning message for MC
-            try:
-              del(config["centrality-table"])
-            except:
-                if extrargs.runMC:
-                    print("[INFO] JSON file does not include configs for centrality-table task, It's for MC. Centrality will removed because you select pp collision system.")
-            # check for is TableMaker includes task related to Centrality?
-            processCentralityMatch = [s for s in extrargs.process if "Cent" in s]
-            if len(processCentralityMatch) > 0:
-                print("[WARNING] Collision System pp can't be include related task about Centrality. They Will be removed in automation. Check your JSON configuration file for Tablemaker process function!!!")
-                for paramValueTableMaker in processCentralityMatch:
-                    # Centrality process should be false
-                    if extrargs.runMC:
-                        try:       
-                            config["table-maker-m-c"][paramValueTableMaker] = 'false'
-                            #for key in paramValueTableMaker:
-                                # TODO make print to new process
-                        except:
-                            print("[ERROR] JSON config does not include table-maker-m-c, It's for Data. Misconfiguration JSON File!!!")
-                            sys.exit()
-                    if extrargs.runData:
-                        try:       
-                            config["table-maker"][paramValueTableMaker] = 'false'
-                            #for key in paramValueTableMaker:
-                                #print(key)
-                                # TODO make print to new process
-                        except:
-                            print("[ERROR] JSON config does not include table-maker, It's for MC. Misconfiguration JSON File!!!")
-                            sys.exit()  
+          if len(centSearch) != 0 and (extrargs.syst == 'pp' or (extrargs.syst == None and config["event-selection-task"]["syst"] == "pp")):
+              # delete centrality-table configurations for data. If it's MC don't delete from JSON
+              # Firstly try for Data then if not data it gives warning message for MC
+              noDeleteNeedForCent = False
+              try:
+                  logging.warning("JSON file does not include configs for centrality-table task, It's for DATA. Centrality will removed because you select pp collision system.")
+                  #del(config["centrality-table"])
+              except:
+                  if extrargs.runMC:
+                      logging.warning("JSON file does not include configs for centrality-table task, It's for MC. Centrality will removed because you select pp collision system.")
+              # check for is TableMaker includes task related to Centrality?
+              try:
+                  processCentralityMatch = [s for s in extrargs.process if "Cent" in s]
+                  if len(processCentralityMatch) > 0:
+                      logging.warning("Collision System pp can't be include related task about Centrality. They Will be removed in automation. Check your JSON configuration file for Tablemaker process function!!!")
+                      for paramValueTableMaker in processCentralityMatch:
+                          # Centrality process should be false
+                          if extrargs.runMC:
+                              try:       
+                                  config["table-maker-m-c"][paramValueTableMaker] = 'false'
+                              except:
+                                  logging.error("JSON config does not include table-maker-m-c, It's for Data. Misconfiguration JSON File!!!")
+                                  sys.exit()
+                          if extrargs.runData:
+                              try:       
+                                  config["table-maker"][paramValueTableMaker] = 'false'
+                              except:
+                                  logging.error("JSON config does not include table-maker, It's for MC. Misconfiguration JSON File!!!")
+                                  sys.exit()
           ```
 ## Features for IRunTableReader
 
@@ -368,6 +610,7 @@ Arg | Opt | Task | nargs |
 `--cfgEventCuts` | `allCuts` | `table-maker` | * |
 `--cfgBarrelTrackCuts` | [`allCuts` | `table-maker` | * |
 `--cfgMuonCuts` | `allCuts` | `table-maker` | * |
+`--cfgMuonsCuts` | `allCuts` | `d-q-muons-selection` | * |
 `--cfgBarrelLowPt` | all | `table-maker` | 1 |
 `--cfgMuonLowPt` | all | `table-maker` | 1 |
 `--cfgNoQA` | `true`</br> `false`</br> | `table-maker` | 1 |
@@ -375,6 +618,10 @@ Arg | Opt | Task | nargs |
 `--cfgMinTpcSignal` | all | `table-maker` | 1 |
 `--cfgMaxTpcSignal` | all | `table-maker` | 1 |
 `--cfgMCsignals` | `allSignals` | `table-maker` | * |
+`--cutLister` | No Param | `allCuts` | 0 |
+`--MCSignalsLister` | No Param | `allSignals` | 0 |
+`--debug` | `NOTSET`</br> `DEBUG`</br>`INFO`</br>`WARNING` </br> `ERROR` </br>`CRITICAL` </br>  | all  | 1 |
+`--logFile` | No Param | special option  | 0 |
 
 * Details parameters for `IRunTableMaker.py`
 
@@ -416,18 +663,32 @@ Arg | Ref Type| Desc | Default | Real Type
 `--cfgMuonSels` | String | Configure Muon Selection muon-cut:[pair-cut]:n example muonQualityCuts:pairNoCut:1|  | str
 `--cfgEventCuts` | String | Space separated list of event cuts |  | str
 `--cfgBarrelTrackCuts` | String | Space separated list of barrel track cuts |  | str
-`--cfgMuonCuts` | String | Space separated list of muon cuts  |  | str
+`--cfgMuonCuts` | String | Space separated list of muon cuts in tablemaker  |  | str
+`--cfgMuonsCuts` | String | Space separated list of muon cuts in d-q muons selection  |  | str
 `--cfgBarrelLowPt` | Float | Specify the lowest pt cut for electrons; used in a Partition expression to improve CPU efficiency (GeV) |  | str
 `--cfgMuonLowPt` | Float | Specify the lowest pt cut for muons; used in a Partition expression to improve CPU efficiency  (GeV) |  | str
 `--cfgNoQA` | Boolean | If true, no QA histograms |  | str.lower
 `--cfgDetailedQA` | Boolean | If true, include more QA histograms (BeforeCuts classes and more) |  | str.lower
 `--cfgMinTpcSignal` | Integer| TPC Min Signal Selection |  | str
 `--cfgMaxTpcSignal` | Integer | TPC Max Signal Selection |  | str
-`--cfgMCsignals` | String | SSpace separated list of MC signals |  | str
+`--cfgMCsignals` | String | Space separated list of MC signals |  | str
+`--cutLister` | No Param | Lists All of the valid Analysis Cuts from CutsLibrary.h from O2Physics-DQ|  |  | -
+`--MCSignalsLister` | No Param | Lists All of the valid MCSignals from MCSignalLibrary.h from O2Physics-DQ |  | -
+`--debug` | String | execute with debug options  | - | str.upper |
+`--logFile` | No Param | Enable logger for both file and CLI  | - | - |
 
 
 
 # Instructions for IRunTableReader.py
+
+Add extrac tables and converters with:
+1. **--add_mc_conv**: conversion from o2mcparticle to o2mcparticle_001
+2. **--add_fdd_conv**: conversion o2fdd from o2fdd_001
+   * If you get error like this, you should added it in your workflow 
+   * `[ERROR] Exception caught: Couldn't get TTree "DF_2571958947001/O2fdd_001" from "YOURAOD.root". Please check https://aliceo2group.github.io/analysis-framework/docs/troubleshooting/treenotfound.html for more information.` 
+3. **--add_track_prop**: conversion from o2track to o2track_iu ([link](https://aliceo2group.github.io/analysis-framework/docs/helperTasks/trackPropagation.html))
+   * If you get error like this, you should added it in your workflow 
+   * `[ERROR] Exception caught: Couldn't get TTree "DF_2660520692001/O2track" from "Datas/AO2D.root". Please check https:/aliceo2group.github.io/analysis-framework/docs/troubleshooting/treenotfoundhtml for more information.`
 
 * Minimum Required Parameter List:
   * `python3`
@@ -443,14 +704,13 @@ Examples(in AllWorkFlows):
 
 In case of multiple configs example
   ```ruby
-  python3 IrunDQEfficiency.py Configs/configAnalysisData.json --aod Datas/AO2D_LHC21i3.root
+  python3 IRunTableReader.py Configs/configAnalysisData.json --aod Datas/AO2D_LHC21i3.root
   ```
 
 
-TODO Add Details
+TODO Add Details for multiple commands
 
 # Available configs in IRunTableReader Interface
-['JpsiToEE','JpsiToMuMu','JpsiToMuMuVertexing','ElectronMuon','All']
 
 Arg | Opt | Task | nargs |
 --- | --- | --- | --- |
@@ -458,8 +718,12 @@ Arg | Opt | Task | nargs |
 `--autoDummy` | `true`</br> `false`</br>  | Special Option | 1 |
 `--reader` | all | Special Option | 1 |
 `--writer` | all | Special Option | 1 |
-`--analysis` | `eventSelection`</br>`trackSelection`</br>`muonSelection`</br>`sameEventPairing`</br> `dileptonHadronSelection`  | analysis-selections | * |
-`--process` | `JpsiToEE`</br>`JpsiToMuMu`</br>`JpsiToMuMuVertexing`</br>`ElectronMuon`</br> `All`  | Same Event Pairing | * |
+`--analysis` | `eventSelection`</br>`trackSelection`</br>`muonSelection`</br>`sameEventPairing`</br> `dileptonHadronSelection`  | `analysis-event-selection`</br>`analysis-track-selection`</br>`analysis-muon-selection`</br>`analysis-same-event-pairing`</br>`analysis-dilepton-hadron`  | * |
+`--process` | `JpsiToEE`</br>`JpsiToMuMu`</br>`JpsiToMuMuVertexing`</br>`ElectronMuon`</br> `All`  | `analysis-same-event-pairing` | * |
+`--add_mc_conv` | No Param  | `o2-analysis-mc-converter`</br> Special Option | 0 |
+`--add_fdd_conv` | No Param | `o2-analysis-fdd-converter`</br> Special Option | 0 |
+`--add_track_prop` | No Param | `o2-analysis-track-propagation`</br> Special Option | 0 |
+`--syst` | `pp`</br> `PbPb`</br> `pPb`</br> `Pbp`</br> `XeXe`</br> | `event-selection-task` | 1 |
 `--isMixingEvent` | `true`</br>`false`</br>  | `analysis-event-mixing-selection` | 1 |
 `--cfgQA` |`true` </br> `false`  | `event-selection-task`</br> | 1 |
 `--cfgMixingVars` | `allMixingVars`  | `analysis-event-selection`</br>  | * |
@@ -467,6 +731,10 @@ Arg | Opt | Task | nargs |
 `--cfgTrackCuts` | `allCuts` | `analysis-track-selection`</br> | * |
 `--cfgMuonCuts` | `allCuts` | `analysis-muon-selection` | * |
 `--cfgLeptonCuts` | `true`</br> `false`</br> | `analysis-same-event-pairing` | * |
+`--cutLister` | No Param | `allCuts` | 0 |
+`--mixingLister` | No Param | `allMixing` | 0 |
+`--debug` | `NOTSET`</br> `DEBUG`</br>`INFO`</br>`WARNING` </br> `ERROR` </br>`CRITICAL` </br>  | all  | 1 |
+`--logFile` | No Param | special option  | 0 |
 
 * Details parameters for `IRunTableReader.py`
 
@@ -475,17 +743,33 @@ Arg | Ref Type| Desc | Default | Real Type
 `--aod` | String | Add your AOD File with path | - | str
 `--autoDummy` | Boolean | Dummy automize parameter (if process skimmed false, it automatically activate dummy process and viceversa) | `true` | str.lower
 `--reader` | String | Add your AOD Reader JSON with path | `Configs/readerConfiguration_reducedEvent.json` | str
-`--writer` | String | Add your AOD Writer JSON with path | `Config/writerConfiguration_dileptons.json` | str
+`--writer` | String | Add your AOD Writer JSON with path | `Configs/writerConfiguration_dileptons.json` | str
 `--analysis` | String | Skimmed process selections for analysis | - | str
 `--process` | String | Skimmed process Selections for Same Event Pairing  | - | str |
+`--add_mc_conv` | No Param  | Conversion from o2mcparticle to o2mcparticle_001< |  | -
+`--add_fdd_conv` | No Param | Conversion o2fdd from o2fdd_001 |  | -
+`--add_track_prop` | No Param | Conversion from o2track to o2track_iu  |  | -
 `--isMixingEvent` | String | Event Mixing Activate or Disable Option | - | str.lower |
 `--cfgQA` | Boolean | If true, fill QA histograms | - | str
 `--cfgMixingVars` | String | Mixing configs separated by a space | - | str
 `--cfgEventCuts` |  String | Space separated list of event cuts | - | str
 `--cfgTrackCuts` | String | Space separated list of barrel track cuts | - | str
-`--cfgMuonCuts` | String | Space separated list of muon cuts | - | str
+`--cfgMuonCuts` | String | Space separated list of muon cuts in tablemaker | - | str
 `--cfgLeptonCuts` | String | Space separated list of barrel track cuts | - | str
+`--cutLister` | No Param | Lists All of the valid Analysis Cuts from CutsLibrary.h from O2Physics-DQ| 0 |  | -
+`--mixingLister` | No Param | Lists All of the valid event mixing selections from MixingLibrary.h from O2Physics-DQ |  | -
+`--debug` | String | execute with debug options  | - | str.upper |
+`--logFile` | No Param | Enable logger for both file and CLI  | - | - |
 # Instructions for IRunDQEfficiency.py
+
+Add extrac tables and converters with:
+1. **--add_mc_conv**: conversion from o2mcparticle to o2mcparticle_001
+2. **--add_fdd_conv**: conversion o2fdd from o2fdd_001
+   * If you get error like this, you should added it in your workflow 
+   * `[ERROR] Exception caught: Couldn't get TTree "DF_2571958947001/O2fdd_001" from "YOURAOD.root". Please check https://aliceo2group.github.io/analysis-framework/docs/troubleshooting/treenotfound.html for more information.` 
+3. **--add_track_prop**: conversion from o2track to o2track_iu ([link](https://aliceo2group.github.io/analysis-framework/docs/helperTasks/trackPropagation.html))
+   * If you get error like this, you should added it in your workflow 
+   * `[ERROR] Exception caught: Couldn't get TTree "DF_2660520692001/O2track" from "Datas/AO2D.root". Please check https:/aliceo2group.github.io/analysis-framework/docs/troubleshooting/treenotfoundhtml for more information.`
 
 * Minimum Required Parameter List:
   * `python3`
@@ -516,18 +800,26 @@ Arg | Opt | Task | nargs |
 `--autoDummy` | `true`</br> `false`</br>  | Special Option | 1 |
 `--reader` | all | Special Option | 1 |
 `--writer` | all | Special Option | 1 |
-`--analysis` | `eventSelection`</br>`trackSelection`</br>`muonSelection`</br>`dimuonMuonSelection`</br>| Special Option | * |
-`--process` | `JpsiToEE`</br>`JpsiToMuMu`</br>`JpsiToMuMuVertexing`</br>| Special Option | * |
+`--analysis` | `eventSelection`</br>`trackSelection`</br>`muonSelection`</br>`sameEventPairing`</br>`dileptonTrackSelection`</br>| `analysis-event-selection`</br>`analysis-track-selection`</br>`analysis-muon-selection`</br>`analysis-same-event-pairing`</br>`analysis-dilepton-track` | * |
+`--process` | `JpsiToEE`</br>`JpsiToMuMu`</br>`JpsiToMuMuVertexing`</br>| `analysis-same-event-pairing` | * |
+`--add_mc_conv` | No Param  | `o2-analysis-mc-converter`</br> Special Option | 0 |
+`--add_fdd_conv` | No Param | `o2-analysis-fdd-converter`</br> Special Option | 0 |
+`--add_track_prop` | No Param | `o2-analysis-track-propagation`</br> Special Option | 0 |
+`--syst` | `pp`</br> `PbPb`</br> `pPb`</br> `Pbp`</br> `XeXe`</br> | `event-selection-task` | 1 |
 `--cfgQA` |`true` </br> `false`  | `event-selection-task`</br> | 1 |
 `--cfgEventCuts` | `allCuts` | `analysis-event-selection`</br>  | * |
 `--cfgTrackCuts` | `allCuts` | `analysis-track-selection`</br> | * |
 `--cfgTrackMCSignals` | `allMCSignals` | `analysis-track-selection` | * |
-`--cfgMuonCuts` | [`allCuts` | `analysis-muon-selection` | * |
+`--cfgMuonCuts` | `allCuts` | `analysis-muon-selection` | * |
 `--cfgMuonMCSignals` | `allMCSignals` | `analysis-muon-selection` | * |
 `--cfgBarrelMCRecSignals` | `allMCSignals` | `analysis-same-event-pairing` | * |
 `--cfgBarrelMCGenSignals` | `allMCSignals` | `analysis-same-event-pairing` | * |
 `--cfgBarrelDileptonMCRecSignals` | `allMCSignals` | `analysis-dilepton-track` | * |
 `--cfgBarrelDileptonMCGenSignals` | `allMCSignals` | `analysis-dilepton-track` | * |
+`--cutLister` | No Param | `allCuts` | 0 |
+`--MCSignalsLister` | No Param | `allSignals` |  0 |
+`--debug` | `NOTSET`</br> `DEBUG`</br>`INFO`</br>`WARNING` </br> `ERROR` </br>`CRITICAL` </br>  | all  | 1 |
+`--logFile` | No Param | special option  | 0 |
 
 * Details parameters for `IRunDQEfficiency.py`
 
@@ -536,22 +828,211 @@ Arg | Ref Type| Desc | Default | Real Type
 `--aod` | String | Add your AOD File with path | - | str
 `--autoDummy` | Boolean | Dummy automize parameter (if process skimmed false, it automatically activate dummy process and viceversa) | `true` | str.lower
 `--reader` | String | Add your AOD Reader JSON with path | `Configs/readerConfiguration_reducedEventMC.json` | str
-`--writer` | String | Add your AOD Writer JSON with path | `Config/writerConfiguration_dileptonMC.json` | str
+`--writer` | String | Add your AOD Writer JSON with path | `Configs/writerConfiguration_dileptonMC.json` | str
 `--analysis` | String | Skimmed process selections for analysis | - | str
 `--process` | String | Skimmed process selections for Same Event Pairing | - | str
+`--add_mc_conv` | No Param  | Conversion from o2mcparticle to o2mcparticle_001< |  | -
+`--add_fdd_conv` | No Param | Conversion o2fdd from o2fdd_001 |  | -
+`--add_track_prop` | No Param | Conversion from o2track to o2track_iu  |  | -
 `--cfgQA` | Boolean | If true, fill QA histograms | - | str
 `--cfgEventCuts` |  String | Space separated list of event cuts | - | str
 `--cfgTrackCuts` | String | Space separated list of barrel track cuts | - | str
 `--cfgTrackMCSignals` | String | Space separated list of MC signals | - | str
-`--cfgMuonCuts` | String | Space separated list of muon cuts | - | str
+`--cfgMuonCuts` | String | Space separated list of muon cuts in tablemaker | - | str
 `--cfgMuonMCSignals` | String | Space separated list of MC signals | - | str
 `--cfgBarrelMCRecSignals` | String | Space separated list of MC signals (reconstructed) | - | str
 `--cfgBarrelMCGenSignals` | String | Space separated list of MC signals (generated) | - | str
 `--cfgBarrelDileptonMCRecSignals` | String | Space separated list of MC signals (reconstructed) cuts | - | str
 `--cfgBarrelDileptonMCGenSignals` | String | Space separated list of MC signals (generated)cuts | - | str
+`--cutLister` | No Param | Lists All of the valid Analysis Cuts from CutsLibrary.h from O2Physics-DQ|  |  | -
+`--MCSignalsLister` | No Param | Lists All of the valid MCSignals from MCSignalLibrary.h from O2Physics-DQ |  | -
+`--debug` | String | execute with debug options  | - | str.upper |
+`--logFile` | No Param | Enable logger for both file and CLI  | - | - |
+
+# Instructions for IFilterPP.py
+
+Add extrac tables and converters with:
+1. **--add_mc_conv**: conversion from o2mcparticle to o2mcparticle_001
+2. **--add_fdd_conv**: conversion o2fdd from o2fdd_001
+   * If you get error like this, you should added it in your workflow 
+   * `[ERROR] Exception caught: Couldn't get TTree "DF_2571958947001/O2fdd_001" from "YOURAOD.root". Please check https://aliceo2group.github.io/analysis-framework/docs/troubleshooting/treenotfound.html for more information.` 
+3. **--add_track_prop**: conversion from o2track to o2track_iu ([link](https://aliceo2group.github.io/analysis-framework/docs/helperTasks/trackPropagation.html))
+   * If you get error like this, you should added it in your workflow 
+   * `[ERROR] Exception caught: Couldn't get TTree "DF_2660520692001/O2track" from "Datas/AO2D.root". Please check https:/aliceo2group.github.io/analysis-framework/docs/troubleshooting/treenotfoundhtml for more information.`
+
+* Minimum Required Parameter List:
+  * `python3`
+  * `IFilterPP.py`
+  * JSON Config File
+    * Example For usage: Configs/configFilterPPRun3.json 
+
+Examples(in AllWorkFlows):
+- Run filterPP on Data run3 With Minimum Commands
+  ```ruby
+  python3 IFilterPP.py Configs/configFilterPPRun3.json
+  ```
+
+- Run filterPP on Data run2 With Minimum Commands
+  ```ruby
+  python3 IFilterPP.py Configs/configFilterPPDataRun2.json
+  ```
+
+In case of multiple configs example
+  ```ruby
+python3 IFilterPP.py Configs/configFilterPPRun3.json --aod AO2D.root --syst pp --process barrelTrackSelection eventSelection --cfgBarrelSels jpsiO2MCdebugCuts2::1 --cfgEventCuts eventStandardNoINT7 --cfgBarrelTrackCuts jpsiO2MCdebugCuts2 jpsiO2MCdebugCuts2 --cfgWithQA true
+  ```
+
+# Available configs in IFilterPP Interface
+
+* For `IFilterPP.py` Selections
+
+Arg | Opt | Task | nargs |
+--- | --- | --- | --- |
+`--aod` | all | `internal-dpl-aod-reader` | 1 |
+`--autoDummy` | `true`</br> `false`</br>  | Special Option | 1 |
+`--process` | `barrelTrackSelection`</br>`eventSelection`</br>`muonSelection`</br>`barrelTrackSelectionTiny`</br>`filterPPSelectionTiny`| `d-q-barrel-track-selection`</br>`d-q-event-selection-task`</br>`d-q-muons-selection`| * |
+`--add_mc_conv` | No Param  | `o2-analysis-mc-converter`</br> Special Option | 0 |
+`--add_fdd_conv` | No Param | `o2-analysis-fdd-converter`</br> Special Option | 0 |
+`--add_track_prop` | No Param | `o2-analysis-track-propagation`</br> Special Option | 0 |
+`--syst` | `pp`</br> `PbPb`</br> `pPb`</br> `Pbp`</br> `XeXe`</br> | `event-selection-task` | 1 |
+`--muonSelection` | `0`</br> `1`</br> `2` | `event-selection-task` | 1 |
+`--CustomDeltaBC` | all | `event-selection-task` | 1 |
+`--pid` | `el`</br> `mu`</br> `pi`</br> `ka`</br> `pr`</br> `de`</br> `tr`</br> `he`</br> `al`</br> | `tof-pid tpc-pid` | * |
+`--isProcessEvTime` | `true`</br> `false`</br> | `tof-pid-full tof-pid` | 1 |
+`--tof-expreso` | all | `tof-pid-beta` | 1 |
+`--cfgWithQA` |`true` </br> `false`  | dq task selection</br> | 1 |
+`--cfgEventCuts` | `allCuts` | `d-q-event-selection-task`</br>  | * |
+`--cfgBarrelTrackCuts` | `allCuts` | `d-q-barrel-track-selection`</br> | * |
+`--cfgBarrelSels` | `namespacedCuts` | `d-q-filter-p-p-task` | * |
+`--cfgMuonSels` | `namespacedCuts` | `d-q-filter-p-p-task` | * |
+`--cfgMuonsCuts` | `allCuts` | `d-q-muons-selection` | * |
+`--cutLister` | No Param | `allCuts` | 0 |
+`--debug` | `NOTSET`</br> `DEBUG`</br>`INFO`</br>`WARNING` </br> `ERROR` </br>`CRITICAL` </br>  | all  | 1 |
+`--logFile` | No Param | special option  | 0 |
 
 
-## TODO List For IRunTableMaker
+* Details parameters for `IFilterPP.py`
+
+Arg | Ref Type| Desc | Default | Real Type
+--- | --- | --- | --- | --- |
+`--aod` | String | Add your aod file with path  |  | str |
+`--autoDummy` | Boolean | Dummy automize parameter (if process skimmed false, it automatically activate dummy process and viceversa) | `true` | str.lower
+`--process` | `barrelTrackSelection`</br>`eventSelection`</br>`muonSelection`</br>`barrelTrackSelectionTiny`</br>`filterPPSelectionTiny`| dq task selection| * |
+`--add_mc_conv` | No Param  | Conversion from o2mcparticle to o2mcparticle_001< |  | -
+`--add_fdd_conv` | No Param | Conversion o2fdd from o2fdd_001 |  | -
+`--add_track_prop` | No Param | Conversion from o2track to o2track_iu  |  | -
+`--syst` | String | Collision system selection |  | str
+`--muonSelection` | Integer | 0 - barrel, 1 - muon selection with pileup cuts, 2 - muon selection without pileup cuts |  | str
+`--CustomDeltaBC` | all |custom BC delta for FIT-collision matching |  | str
+`--pid` | String | Produce PID information for the particle mass hypothesis, overrides the automatic setup: the corresponding table can be set off (0) or on (1) |  | str.lower
+`--isProcessEvTime` | Boolean | Process Event Time Selection for `tof-pid-full tof-pid` |  | str.lower
+`--tof-expreso` | Float | Expected resolution for the computation of the expected beta |  | str
+`--cfgWithQA` | Boolean | If true, fill QA histograms |  | str.lower
+`--cfgEventCuts` | String | Space separated list of event cuts |  | str
+`--cfgBarrelTrackCuts` | String | Space separated list of barrel track cuts |  | str
+`--cfgBarrelSels` | String | Configure Barrel Selection track-cut:pair-cut:n,track-cut:pair-cut:n,... example jpsiO2MCdebugCuts2::1|  | str
+`--cfgMuonSels` | String | Configure Muon Selection muon-cut:[pair-cut]:n example muonQualityCuts:pairNoCut:1|  | str
+`--cfgMuonsCuts` | String | Space separated list of muon cuts in d-q muons selection  |  | str
+`--cutLister` | No Param | Lists All of the valid Analysis Cuts from CutsLibrary.h from O2Physics-DQ|  |  | -
+`--debug` | String | execute with debug options  | - | str.upper |
+`--logFile` | No Param | Enable logger for both file and CLI  | - | - |
+
+
+# Instructions for IRunDQFlow.py
+
+* Minimum Required Parameter List:
+  * `python3`
+  * `IRunDQFlow.py`
+  * JSON Config File
+    * Example For usage: Configs/configFlowDataRun3.json
+
+Examples(in AllWorkFlows):
+- Run filterPP on Data run3 With Minimum Commands
+  ```ruby
+  python3 IRunDQFlow.py Configs/configFlowDataRun3.json
+  ```
+
+- Run filterPP on Data run2 With Minimum Commands
+  ```ruby
+  python3 IRunDQFlow.py Configs/configFlowDataRun2.json
+  ```
+
+In case of multiple configs example
+  ```ruby
+python3 IRunDQFlow.py Configs/configFilterPPRun3.json --aod AO2D.root --syst pp --cfgTrackCuts jpsiPID1 --cfgMuonCuts muonQualityCuts --cfgWithQA true --cfgCutPtMin 1 --cfgCutPtMax 15 
+  ```
+
+# Available configs in IRunDQFlow Interface
+
+Add extrac tables and converters with:
+1. **--add_mc_conv**: conversion from o2mcparticle to o2mcparticle_001
+2. **--add_fdd_conv**: conversion o2fdd from o2fdd_001
+   * If you get error like this, you should added it in your workflow 
+   * `[ERROR] Exception caught: Couldn't get TTree "DF_2571958947001/O2fdd_001" from "YOURAOD.root". Please check https://aliceo2group.github.io/analysis-framework/docs/troubleshooting/treenotfound.html for more information.` 
+3. **--add_track_prop**: conversion from o2track to o2track_iu ([link](https://aliceo2group.github.io/analysis-framework/docs/helperTasks/trackPropagation.html))
+   * If you get error like this, you should added it in your workflow 
+   * `[ERROR] Exception caught: Couldn't get TTree "DF_2660520692001/O2track" from "Datas/AO2D.root". Please check https:/aliceo2group.github.io/analysis-framework/docs/troubleshooting/treenotfoundhtml for more information.`
+
+* For `IRunDQFlow.py` Selections
+
+Arg | Opt | Task | nargs |
+--- | --- | --- | --- |
+`--aod` | all | `internal-dpl-aod-reader` | 1 |
+`--add_mc_conv` | No Param  | `o2-analysis-mc-converter`</br> Special Option | 0 |
+`--add_fdd_conv` | No Param | `o2-analysis-fdd-converter`</br> Special Option | 0 |
+`--add_track_prop` | No Param | `o2-analysis-track-propagation`</br> Special Option | 0 |
+`--syst` | `pp`</br> `PbPb`</br> `pPb`</br> `Pbp`</br> `XeXe`</br> | `event-selection-task` | 1 |
+`--muonSelection` | `0`</br> `1`</br> `2` | `event-selection-task` | 1 |
+`--CustomDeltaBC` | all | `event-selection-task` | 1 |
+`--pid` | `el`</br> `mu`</br> `pi`</br> `ka`</br> `pr`</br> `de`</br> `tr`</br> `he`</br> `al`</br> | `tof-pid tpc-pid` | * |
+`--tof-expreso` | all | `tof-pid-beta` | 1 |
+`--cfgWithQA` |`true` </br> `false`  | `analysis-qvector`</br> | 1 |
+`--cfgEventCuts` | `allCuts` | `analysis-qvector`</br>  | * |
+`--cfgTrackCuts` | `allCuts` | `analysis-qvector`</br> | * |
+`--cfgMuonsCuts` | `allCuts` | `analysis-qvector` | * |
+`--cfgCutPtMin` | all  | `analysis-qvector`</br>  | 1 |
+`--cfgCutPtMax ` | all  | `analysis-qvector`</br> | 1 |
+`--cfgCutEta ` | all  | `analysis-qvector` | 1 |
+`--cfgEtaLimit` | all  | `analysis-qvector`</br>  | 1 |
+`--cfgNPow` | all  | `analysis-qvector`</br> | 1 |
+`--cfgEfficiency` | all  | `analysis-qvector` | 1 |
+`--cfgAcceptance` | all  | `analysis-qvector`</br>  | 1 |
+`--cutLister` | No Param | all  |  |
+`--debug` | `NOTSET`</br> `DEBUG`</br>`INFO`</br>`WARNING` </br> `ERROR` </br>`CRITICAL` </br>  | all  | 1 |
+`--logFile` | No Param | special option  | 0 |
+
+
+
+* Details parameters for `IRunDQFlow.py`
+
+Arg | Ref Type| Desc | Default | Real Type
+--- | --- | --- | --- | --- |
+`--aod` | String | Add your aod file with path  |  | str |
+`--add_mc_conv` | No Param  | Conversion from o2mcparticle to o2mcparticle_001< |  | -
+`--add_fdd_conv` | No Param | Conversion o2fdd from o2fdd_001 |  | -
+`--add_track_prop` | No Param | Conversion from o2track to o2track_iu  |  | -
+`--syst` | String | Collision system selection |  | str
+`--muonSelection` | Integer | 0 - barrel, 1 - muon selection with pileup cuts, 2 - muon selection without pileup cuts |  | str
+`--CustomDeltaBC` | all |custom BC delta for FIT-collision matching |  | str
+`--pid` | String | Produce PID information for the particle mass hypothesis, overrides the automatic setup: the corresponding table can be set off (0) or on (1) |  | str.lower
+`--tof-expreso` | Float | Expected resolution for the computation of the expected beta |  | str
+`--cfgWithQA` | Boolean | If true, fill QA histograms |  | str.lower
+`--cfgEventCuts` | String | Space separated list of event cuts |  | str
+`--cfgTrackCuts` | String | Space separated list of barrel track cuts |  | str
+`--cfgMuonsCuts` | String | Space separated list of muon cuts in d-q muons selection  |  | str
+`--cfgCutPtMin` | Float | Minimal pT for tracks |  | str
+`--cfgCutPtMax ` | Float | Maximal pT for tracks  |  | str
+`--cfgCutEta ` | Float | Eta range for tracksselection  |  | str
+`--cfgEtaLimit` | Float | Eta gap separation, only if using subEvents |  | str
+`--cfgNPow` | Integer | Power of weights for Q vector  |  | str
+`--cfgEfficiency` | String | CCDB path to efficiency object  |  | str
+`--cfgAcceptance` | String | CCDB path to acceptance object  |  | str
+`--cutLister` | No Param | all  |  | -
+`--debug` | String | execute with debug options  | - | str.upper |
+`--logFile` | No Param | Enable logger for both file and CLI  | - | - |
+
+
+## TODO List For Python Workflows
 * `Finished` We need more meaningful explanations for argument explanations (helping comments).
 * `Open` The values that JSON values can take for transaction management should be classified and filtered with
 choices and data types.
@@ -575,6 +1056,15 @@ bash (Already Integrated for local).
 * `Open` Transaction management, which checks whether the parameters are entered only once, should be written, for example -process BarrelOnly BarrelOnly should throw an error or a warning message should be checked by checking that the parameters are entered as value more than once with a warning.
 
 
+## Feedbacks, Suggestions and User Acceptance Test List
+
+Date |  User | Type | Desc 
+--- | --- | --- | --- |
+`Aug 11, 2022` | `luca Micheletti` | `Suggestion` | Preparing a tutorial script for scripts. 
+`Aug 15, 2022` | `Anastasia Merzlaya` | `User Acceptance Test` | ran the scripts successfully. Passed user acceptance tests. 
+`Aug 19, 2022` | `Liuyao Zhang` | `User Acceptance Test` | He had trouble with the argcomplete package on his macOS-based system. We solved this problem together in the same day and it ran all the scripts without any problem. Passed user acceptance tests. Updated argcomplete package installation instructions for macOS.
+
+
 ## Design Notes
 
 * `Jul 20, 2022` Developed pythonCLI version 1 for tablemaker in its simplest form, not integrated into main task.
@@ -588,6 +1078,10 @@ bash (Already Integrated for local).
 * `Jul 28, 2022` Workflows with CLI for TableReader and DQEfficiency Completed. Demo versions and Old Version Deleted. JSON path's for single workflows updated. Mixing Library added for Skimmed processes, runtime errors fixed, writer configs added to CLI, CommandToRun Fixed in TableReader in DQEfficiency, MC Rec Gen Signals fixed for dileptons in DQEfficiency, only-select automation parameter will implemnt for TableReader and DQEfficiency, installation guide for argcomplate added, Instructions and avaiable commands added readme for TableMaker DQ Efficiency
 * `Jul 29, 2022` All Tests passed for workflows and development is completed. Only some parts need refactoring for clean code and readme will updated.
 * `Aug 09, 2022` JSON Databases removed as suggested. We have compiled time solutions regarding to O2Physics (based on regex exp. and some string operations). TableMaker and DQEfficiency Workflows refactored for user friendliness. All things are discussed with Ionut.
-
-
-
+* `Aug 10, 2022` path fix for writer configs. Transcation management added for Same Event Pairing and readme guide updated.
+* `Aug 11, 2022` provide a native solution for libraries with urllib, cut and mcsignal lister added, helper messages has beauty format, for filter pp task, sels are fixed. readme update, added new script for internet based solution: `DownloadLibs.py`. Some parameter value names has refactored in DQ Efficiency, fix for dileptonTrack Selection DQ Efficiency task, fix for Same event pairing automation logger message (when you try give an process function in DQEfficiency or TableReader if you forget give a parameter value in e.g --analysis eventSelection --process JpsiToMuMu sameEventPairing value automaticaly added to analysis workflow like this (Logger Message: `"[WARNING] You forget to add sameEventPairing option to analysis for Workflow. It Automatically added by CLI."`) --> --analysis eventSelection sameEventPairing we provide this way with automation)
+* `Aug 12, 2022` IFilterPP.py Interface refactored and released. `--cfgMuonsCuts` parameter added tablemaker and filterpp workflow (it's different from `--cfgMuonCuts`). listToString method impl to barrel and muon sels. Readme update for instructions and available configs in FilterPP python script.
+* `Aug 13, 2022` In FilterPP, processEvTime and Tiny Options added to JSON files and python scripts, we need trans. manag for them, processDummy option added for run 3 Data in tablemaker, dummy automizer activated for dq muons selection. Protection Added to all scripts for alienv load. Transaction management protection added for cfgMuonSels and cfgBarrelSels in filterPP Task (TableMaker and FilterPP python scripts) also logger message and fix instructions added, forget to assign value to parameters transcation management carried to top of code, String to List method update, nargs fix for Sels in filter pp
+* `Aug 14, 2022` `o2-analysis-mc-converter` `o2-analysis-fdd-converter` and `o2-analysis-track-propagation` task adders added to all Workflows as parameters. taskNameInConfig in dqflow is fixed. DQ Flow JSON configs fixed. `o2-analysis-track-propagation` dep removed and `o2-analysis-trackextension` added in DQ Flow as deps.
+* `Aug 15, 2022` version based downloaded functionality added to DownloadLibs.py and fixed download functionality to DQ libs for all python scripts, unused comment lines deleted, metavar deleted from process function in filterpp for help messages, in filterepp `o2-analysis-trackextension` analysis task added as dep and removed `o2-analysis-track-propagation` as dep, because in before we add parameters for adding this additional tasks. filterpp tiny process selection fixed for transcation management, writer configs for dilepton analysis will bu updated, test configs added for local test, they will be removed. we should discussed some common tasks configs should deleted from json for using default params in DPL config. readme update for dqflow and others. SSL certificates added for download DQ libs due to github validation
+* `Aug 17-18, 2022`  Logger Functionality implemented to O2DQWorkflows and DownloadLibs.py Some minimal fixes provided. Fix info message for centrality Table Transcation for pp. readme updated. Pretty print formatted implemented to O2DQWorkflows for helper messages (cut lister, MC signal lister and event mixing variables) lister. Interface updated for DownloadLibs.py script to get DQ libraries from local machine. All relevant Instructions have been added to the readme  
